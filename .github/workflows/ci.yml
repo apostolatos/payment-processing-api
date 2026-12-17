@@ -1,0 +1,33 @@
+name: CI
+on:
+  push:
+  pull_request:
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - name: Configure environment
+        run: |
+          echo "APP_UID=$(id -u)" >> "$GITHUB_ENV"
+          echo "APP_GID=$(id -g)" >> "$GITHUB_ENV"
+          cp .env.example .env
+      - name: Install and start services
+        run: |
+          docker compose build
+          docker compose run --rm --no-deps app composer install --no-interaction --prefer-dist
+          docker compose up -d --wait
+          docker compose exec -T app php artisan key:generate
+          docker compose exec -T app php artisan migrate --seed --force
+      - name: Run checks
+        run: |
+          docker compose exec -T app vendor/bin/phpunit
+          docker compose exec -T app vendor/bin/phpstan analyse --no-progress --memory-limit=512M
+          docker compose exec -T app vendor/bin/pint --test
+          docker compose exec -T app composer audit --locked
+      - name: Exercise RabbitMQ and webhook
+        run: python3 tests/smoke_webhook.py
+      - name: Logs on failure
+        if: failure()
+        run: docker compose logs --tail=100

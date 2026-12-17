@@ -1,44 +1,50 @@
-﻿<p align="center"><img src="https://res.cloudinary.com/dtfbvvkyp/image/upload/v1566331377/laravel-logolockup-cmyk-red.svg" width="400"></p>
+# Client Payments
 
-<p align="center">
-<a href="https://travis-ci.org/laravel/framework"><img src="https://travis-ci.org/laravel/framework.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://poser.pugx.org/laravel/framework/d/total.svg" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://poser.pugx.org/laravel/framework/v/stable.svg" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://poser.pugx.org/laravel/framework/license.svg" alt="License"></a>
-</p>
+A small Laravel application that lists clients and their latest payment. A date range filters the payments shown for each client; clients without a matching payment remain in the list. The data and seed examples come from the original application. The page uses the bundled CSS and has no JavaScript build step.
 
-# Laravel simple Application
+This version also includes a **local demo** of a signed payment webhook processed through RabbitMQ. It does not charge cards or connect to a payment provider. Its payload and signature are intentionally specific to this demo; they are not an EveryPay integration.
 
-First of all we need to clone project:
+## Run locally
 
-`git clone https://github.com/apostolatos/laravel_api.git`
+Requires Docker and Docker Compose.
 
-A folder `\laravel_api` is now created.
+```sh
+cp .env.example .env
+docker compose build
+docker compose run --rm --no-deps app composer install
+docker compose up -d --wait
+docker compose exec app php artisan key:generate
+docker compose exec app php artisan migrate --seed
+```
 
-`cd laravel_api`
+Open [localhost:8092](http://localhost:8092). The example credentials and webhook secret are for local use only. Set `APP_PORT`, `APP_UID` and `APP_GID` if needed.
 
-Then install our dependencies:
+The original database schema is retained and a webhook table is added by migration. Back up existing data before upgrading; an upgrade of a real existing installation has not been tested. The sample seeder is intended for a fresh local database.
 
-`composer install`
+## Demo webhook
 
-Now, we need to create a database which is named `laravel_api`
+The endpoint is `POST /api/webhooks/demo-payments`. It accepts a JSON event with an existing `client_id`, a unique `event_id`, the type `payment.succeeded` and a positive integer `amount`. The amount follows the original application's integer representation; no currency conversion is performed.
 
-Copy **.env.example**
+The `X-Demo-Signature` header is the lowercase HMAC-SHA256 hex digest of the exact request body using `DEMO_WEBHOOK_SECRET`. An unset secret disables the endpoint. For a seeded local database, this example uses Python to send a signed event:
 
-Change the name with .env and make your own settings in .env file.
+```sh
+python3 tests/smoke_webhook.py
+```
 
-- DB_HOST=localhost
-- DB_PORT=3306
-- DB_DATABASE=laravel_api
-- DB_USERNAME=root
-- DB_PASSWORD=password
+The example sends the same event twice and checks that one payment is recorded. It requires the default local secret and Docker Compose.
 
-Once the database is created, run the following console commands to install tables.
+The endpoint stores the event before submitting a job. Duplicate event IDs with the same body can be submitted again; a changed body with the same ID returns 409. The worker locks the event row and creates the payment and marks the event processed in one database transaction. If a job runs more than once, it does not create another payment. A queue connection error returns 503 so the sender can retry. Laravel records failed jobs after the configured attempts; inspect them with `php artisan queue:failed`.
 
-`php artisan migrate --seed`
+This is a demo, not a payment system. There is no transactional outbox or publisher confirmation guaranteeing delivery between the database and RabbitMQ; pending events need operational reconciliation. There is no timestamp-based replay window, key rotation, authentication for the client list, or real provider verification. Do not expose it or use real payment data.
 
-Our database is all set!
+## Checks
 
-# Run
+```sh
+docker compose exec app vendor/bin/phpunit
+docker compose exec app vendor/bin/phpstan analyse --no-progress --memory-limit=512M
+docker compose exec app vendor/bin/pint --test
+docker compose exec app composer audit --locked
+python3 tests/smoke_webhook.py
+```
 
-`php -S 127.0.0.1:8000 -t public`
+PHPUnit uses an in-memory SQLite database. The smoke check and GitHub Actions also exercise MySQL and RabbitMQ. The Docker credentials and seed data are disposable local examples.
