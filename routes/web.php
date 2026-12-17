@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\ClientController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -13,6 +14,5 @@ use Illuminate\Support\Facades\Route;
 |
 */
 
-Route::get('/{from?}/{to?}', 'ClientController@index');
-Route::post('/submit', 'ClientController@submit');
-
+Route::get('/{from?}/{to?}', [ClientController::class, 'index']);
+Route::post('/submit', [ClientController::class, 'submit']);

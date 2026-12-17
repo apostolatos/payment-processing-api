@@ -43,8 +43,8 @@
                 <td>{{ $client->id }}</td>
                 <td>{{ $client->name }}</td>
                 <td>{{ $client->surname }}</td>
-                <td>{!! isset($client->last_payment) ? $client->last_payment->amount : '<i>none</i>' !!}</td>
-                <td>{!! isset($client->last_payment) ? $client->last_payment->created_at : '<i>none</i>' !!}</td>
+                <td>{{ $client->last_payment?->amount ?? 'none' }}</td>
+                <td>{{ $client->last_payment?->created_at ?? 'none' }}</td>
             </tr>
             @endforeach
         </tbody>

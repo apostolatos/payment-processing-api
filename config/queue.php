@@ -30,6 +30,21 @@ return [
 
     'connections' => [
 
+        'rabbitmq' => [
+            'driver' => 'rabbitmq',
+            'queue' => env('RABBITMQ_QUEUE', 'payments'),
+            'connection' => 'default',
+            'hosts' => [[
+                'host' => env('RABBITMQ_HOST', 'rabbitmq'),
+                'port' => env('RABBITMQ_PORT', 5672),
+                'user' => env('RABBITMQ_USER', 'app'),
+                'password' => env('RABBITMQ_PASSWORD', ''),
+                'vhost' => env('RABBITMQ_VHOST', '/'),
+            ]],
+            'options' => [],
+            'worker' => 'default',
+        ],
+
         'sync' => [
             'driver' => 'sync',
         ],

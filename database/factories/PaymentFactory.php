@@ -1,5 +1,6 @@
 <?php
 
+use App\Models\Payment;
 use Faker\Generator as Faker;
 
 /*
@@ -12,6 +13,6 @@ use Faker\Generator as Faker;
 | model instances for testing / seeding your application's database.
 |
 */
-$factory->define(App\Models\Payment::class, function (Faker $faker) {
+$factory->define(Payment::class, function (Faker $faker) {
     return [];
 });

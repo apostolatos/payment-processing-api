@@ -3,59 +3,22 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 
 class Client extends Model
 {
-    /*
-    |--------------------------------------------------------------------------
-    | GLOBAL VARIABLES
-    |--------------------------------------------------------------------------
-    */
-    protected $table = 'clients';
-    protected $primaryKey = 'id';
-    // public $timestamps = false;
-    // protected $guarded = ['id'];
-    protected $fillable = [
-        'name',
-        'surname'
-    ];
+    protected $fillable = ['name', 'surname'];
 
-    /*
-    |--------------------------------------------------------------------------
-    | FUNCTIONS
-    |--------------------------------------------------------------------------
-    */
-
-    /*
-    |--------------------------------------------------------------------------
-    | RELATIONS
-    |--------------------------------------------------------------------------
-    */
-    public function payments()
+    /** @return HasMany<Payment, $this> */
+    public function payments(): HasMany
     {
-        return $this->hasMany(\App\Models\Payment::class, 'user_id');
+        return $this->hasMany(Payment::class, 'user_id');
     }
 
-    public function last_payment()
+    /** @return HasOne<Payment, $this> */
+    public function last_payment(): HasOne
     {
-        return $this->hasOne(\App\Models\Payment::class, 'user_id')->orderBy('created_at', 'asc');
+        return $this->hasOne(Payment::class, 'user_id')->orderByDesc('created_at')->orderByDesc('id');
     }
-
-    /*
-    |--------------------------------------------------------------------------
-    | SCOPES
-    |--------------------------------------------------------------------------
-    */
-
-    /*
-    |--------------------------------------------------------------------------
-    | ACCESORS
-    |--------------------------------------------------------------------------
-    */
-
-    /*
-    |--------------------------------------------------------------------------
-    | MUTATORS
-    |--------------------------------------------------------------------------
-    */
 }

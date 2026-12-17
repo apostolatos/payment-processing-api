@@ -18,7 +18,7 @@ class CreatePaymentsTable extends Migration
             $table->integer('user_id')->unsigned();
             $table->integer('amount');
             $table->timestamps();
-            
+
             /*
             $table->foreign('user_id')
                 ->references('id')

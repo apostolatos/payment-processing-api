@@ -1,5 +1,6 @@
 <?php
 
+use App\Models\Client;
 use Faker\Generator as Faker;
 
 /*
@@ -12,6 +13,6 @@ use Faker\Generator as Faker;
 | model instances for testing / seeding your application's database.
 |
 */
-$factory->define(App\Models\Client::class, function (Faker $faker) {
+$factory->define(Client::class, function (Faker $faker) {
     return [];
 });
