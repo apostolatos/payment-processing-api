@@ -2,7 +2,7 @@
 
 A small Laravel application that lists clients and their latest payment. A date range filters the payments shown for each client; clients without a matching payment remain in the list. The data and seed examples come from the original application. The page uses the bundled CSS and has no JavaScript build step.
 
-This version also includes a **local demo** of a signed payment webhook processed through RabbitMQ. It does not charge cards or connect to a payment provider. Its payload and signature are intentionally specific to this demo; they are not an EveryPay integration.
+This version also includes a **local demo** of a signed payment webhook processed through RabbitMQ. It does not charge cards or connect to a payment provider. Its payload and signature are specific to this demo.
 
 ## Run locally
 
